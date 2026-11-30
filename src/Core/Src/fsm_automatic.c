@@ -25,28 +25,88 @@ static AutoPhase_t current_phase = AUTO_R1_RED_R2_GREEN;
 static uint8_t phase_started = 0U;
 static uint16_t env_tick_count = 0U;
 static char last_env_line[17] = "";
+static uint32_t last_rendered_sec = 0xFFFFFFFFU;
 
 #define AUTO_ENV_UPDATE_TICKS 100U /* 100 * 10 ms = 1 second */
 
-static const char *get_phase_text(AutoPhase_t phase) {
-  switch (phase) {
-  case AUTO_R1_RED_R2_GREEN:
-    return "AUTO R1:RD R2:GN";
-  case AUTO_R1_RED_R2_YELLOW:
-    return "AUTO R1:RD R2:YL";
-  case AUTO_R1_GREEN_R2_RED:
-    return "AUTO R1:GN R2:RD";
-  case AUTO_R1_YELLOW_R2_RED:
-    return "AUTO R1:YL R2:RD";
-  case AUTO_ALL_RED_AFTER_R2:
-  case AUTO_ALL_RED_AFTER_R1:
-  default:
-    return "AUTO R1:RD R2:RD";
+static uint32_t get_clearance_ms(void) {
+  uint32_t red_ms = (uint32_t)g_red_time_s * 1000U;
+  uint32_t green_ms = (uint32_t)g_green_time_s * 1000U;
+  uint32_t yellow_ms = (uint32_t)g_yellow_time_s * 1000U;
+
+  if (red_ms <= (green_ms + yellow_ms)) {
+    return 0U;
   }
+
+  /* Red = green + yellow + clearance-before + clearance-after. */
+  return (red_ms - green_ms - yellow_ms) / 2U;
 }
 
-static void render_status_line(void) {
-  lcd_print_line(0U, get_phase_text(current_phase));
+static void render_status_line(uint32_t remaining_s) {
+  char line[17];
+  char c1 = 'R';
+  char c2 = 'R';
+  uint32_t r1_s = 0U;
+  uint32_t r2_s = 0U;
+  uint32_t clearance_s = (get_clearance_ms() + 999U) / 1000U;
+
+  switch (current_phase) {
+  case AUTO_R1_RED_R2_GREEN:
+    c1 = 'R';
+    c2 = 'G';
+    r2_s = remaining_s;
+    r1_s = remaining_s + (uint32_t)g_yellow_time_s + clearance_s;
+    break;
+
+  case AUTO_R1_RED_R2_YELLOW:
+    c1 = 'R';
+    c2 = 'Y';
+    r2_s = remaining_s;
+    r1_s = remaining_s + clearance_s;
+    break;
+
+  case AUTO_ALL_RED_AFTER_R2:
+    c1 = 'R';
+    c2 = 'R';
+    r1_s = remaining_s;
+    r2_s = remaining_s + (uint32_t)g_green_time_s + (uint32_t)g_yellow_time_s +
+           clearance_s;
+    break;
+
+  case AUTO_R1_GREEN_R2_RED:
+    c1 = 'G';
+    c2 = 'R';
+    r1_s = remaining_s;
+    r2_s = remaining_s + (uint32_t)g_yellow_time_s + clearance_s;
+    break;
+
+  case AUTO_R1_YELLOW_R2_RED:
+    c1 = 'Y';
+    c2 = 'R';
+    r1_s = remaining_s;
+    r2_s = remaining_s + clearance_s;
+    break;
+
+  case AUTO_ALL_RED_AFTER_R1:
+  default:
+    c1 = 'R';
+    c2 = 'R';
+    r2_s = remaining_s;
+    r1_s = remaining_s + (uint32_t)g_green_time_s + (uint32_t)g_yellow_time_s +
+           clearance_s;
+    break;
+  }
+
+  if (r1_s > 99U) {
+    r1_s = 99U;
+  }
+  if (r2_s > 99U) {
+    r2_s = 99U;
+  }
+
+  (void)snprintf(line, sizeof(line), "AT 1%c:%02us 2%c:%02us", c1,
+                 (unsigned int)r1_s, c2, (unsigned int)r2_s);
+  lcd_print_line(0U, line);
 }
 
 static void format_env_line(char out[17]) {
@@ -114,19 +174,6 @@ static void render_env_line_if_changed(void) {
   }
 }
 
-static uint32_t get_clearance_ms(void) {
-  uint32_t red_ms = (uint32_t)g_red_time_s * 1000U;
-  uint32_t green_ms = (uint32_t)g_green_time_s * 1000U;
-  uint32_t yellow_ms = (uint32_t)g_yellow_time_s * 1000U;
-
-  if (red_ms <= (green_ms + yellow_ms)) {
-    return 0U;
-  }
-
-  /* Red = green + yellow + clearance-before + clearance-after. */
-  return (red_ms - green_ms - yellow_ms) / 2U;
-}
-
 static void apply_phase(AutoPhase_t phase) {
   uint32_t duration_ms = 0U;
   switch (phase) {
@@ -170,16 +217,19 @@ static void apply_phase(AutoPhase_t phase) {
     break;
   }
 
-  render_status_line();
-  setTimer(FSM_PHASE_TIMER, duration_ms);
+  set_timer(FSM_PHASE_TIMER, duration_ms);
+  uint32_t initial_s = (duration_ms + 999U) / 1000U;
+  last_rendered_sec = initial_s;
+  render_status_line(initial_s);
 }
 
 void fsm_automatic_init(void) {
   current_phase = AUTO_R1_RED_R2_GREEN;
   phase_started = 0U;
+  last_rendered_sec = 0xFFFFFFFFU;
   env_tick_count = AUTO_ENV_UPDATE_TICKS;
   last_env_line[0] = '\0';
-  setTimer(FSM_PHASE_TIMER, 0U);
+  set_timer(FSM_PHASE_TIMER, 0U);
 }
 
 void fsm_automatic_run(void) {
@@ -193,12 +243,19 @@ void fsm_automatic_run(void) {
     return;
   }
 
-  if (timer_flag[FSM_PHASE_TIMER] != 0U) {
-    timer_flag[FSM_PHASE_TIMER] = 0U;
+  if (g_timer_flag[FSM_PHASE_TIMER] != 0U) {
+    g_timer_flag[FSM_PHASE_TIMER] = 0U;
     current_phase =
         (AutoPhase_t)(((uint32_t)current_phase + 1U) % AUTO_PHASE_COUNT);
     apply_phase(current_phase);
     return;
+  }
+
+  /* Cap nhat dem lui moi giay tren Dong 1 LCD */
+  uint32_t remaining_s = (g_timer_counter[FSM_PHASE_TIMER] + 99U) / 100U;
+  if (remaining_s != last_rendered_sec) {
+    last_rendered_sec = remaining_s;
+    render_status_line(remaining_s);
   }
 
   env_tick_count++;

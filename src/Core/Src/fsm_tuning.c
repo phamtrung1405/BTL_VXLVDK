@@ -135,18 +135,18 @@ void fsm_tuning_run(void) {
     return;
   }
 
-  if (isButtonPressed(FSM_BUTTON_ACTION) != 0U) {
+  if (is_button_pressed(FSM_BUTTON_ACTION) != 0U) {
     selected_field =
         (TuningField_t)(((uint32_t)selected_field + 1U) % TUNE_FIELD_COUNT);
     redraw = 1U;
   }
 
-  if (isButtonPressed(FSM_BUTTON_DECREASE) != 0U) {
+  if (is_button_pressed(FSM_BUTTON_DECREASE) != 0U) {
     adjust_selected_field(-1);
     redraw = 1U;
   }
 
-  if (isButtonPressed(FSM_BUTTON_INCREASE) != 0U) {
+  if (is_button_pressed(FSM_BUTTON_INCREASE) != 0U) {
     adjust_selected_field(1);
     redraw = 1U;
   }

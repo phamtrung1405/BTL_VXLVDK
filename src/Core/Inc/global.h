@@ -6,7 +6,8 @@
 typedef enum {
     APP_MODE_AUTO = 0,
     APP_MODE_MANUAL,
-    APP_MODE_TUNING
+    APP_MODE_TUNING,
+    APP_MODE_BLINK_AMBER
 } AppMode_t;
 
 /* Shared application state. Timing values are expressed in seconds. */

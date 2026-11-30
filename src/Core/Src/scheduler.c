@@ -12,15 +12,15 @@ static uint8_t SCH_count = 0;
 static uint32_t newTaskID = 0;
 
 // ngan chan race condition
-static inline uint32_t SCH_Lock(void) {
+static inline uint32_t sch_lock(void) {
   uint32_t primask = __get_PRIMASK();
   __disable_irq();
   return primask;
 }
 
-static inline void SCH_Unlock(uint32_t primask) { __set_PRIMASK(primask); }
+static inline void sch_unlock(uint32_t primask) { __set_PRIMASK(primask); }
 
-static uint32_t Get_New_Task_ID(void) {
+static uint32_t get_new_task_id(void) {
   if (++newTaskID == NO_TASK_ID)
     newTaskID++;
   return newTaskID;
@@ -44,11 +44,11 @@ void SCH_Update(void) {
 }
 
 // Do phuc tap O(n)
-static uint32_t Insert(void (*pF)(void), uint32_t delay, uint32_t period,
-                       uint32_t id) {
-  uint32_t m = SCH_Lock();
+static uint32_t insert_task(void (*pF)(void), uint32_t delay, uint32_t period,
+                            uint32_t id) {
+  uint32_t m = sch_lock();
   if (SCH_count >= SCH_MAX_TASKS) {
-    SCH_Unlock(m);
+    sch_unlock(m);
     return NO_TASK_ID;
   }
   uint8_t idx = 0;
@@ -68,17 +68,17 @@ static uint32_t Insert(void (*pF)(void), uint32_t delay, uint32_t period,
   if (idx < SCH_count)
     SCH_tasks_G[idx + 1].Delay -= t->Delay;
   SCH_count++;
-  SCH_Unlock(m);
+  sch_unlock(m);
   return id;
 }
 
 // Do phuc tap O(1)
 uint32_t SCH_Add_Task(void (*pFunction)(void), uint32_t DELAY,
                       uint32_t PERIOD) {
-  uint32_t m = SCH_Lock();
-  uint32_t id = Get_New_Task_ID();
-  SCH_Unlock(m);
-  return Insert(pFunction, DELAY, PERIOD, id);
+  uint32_t m = sch_lock();
+  uint32_t id = get_new_task_id();
+  sch_unlock(m);
+  return insert_task(pFunction, DELAY, PERIOD, id);
 }
 
 void SCH_Dispatch_Tasks(void) {
@@ -87,7 +87,7 @@ void SCH_Dispatch_Tasks(void) {
     t.pTask();
 
     if (SCH_Delete_Task(t.TaskID) && t.Period > 0)
-      Insert(t.pTask, t.Period, t.Period, t.TaskID);
+      insert_task(t.pTask, t.Period, t.Period, t.TaskID);
   }
 }
 
@@ -96,7 +96,7 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
   if (taskID == NO_TASK_ID)
     return 0;
   uint8_t found = 0;
-  uint32_t m = SCH_Lock();
+  uint32_t m = sch_lock();
   for (uint8_t i = 0; i < SCH_count; i++) {
     if (SCH_tasks_G[i].TaskID != taskID)
       continue;
@@ -111,6 +111,6 @@ uint8_t SCH_Delete_Task(uint32_t taskID) {
     found = 1;
     break;
   }
-  SCH_Unlock(m);
+  sch_unlock(m);
   return found;
 }

@@ -27,7 +27,8 @@ static const ButtonPin_t BTN_HW[NUM_BUTTONS] = {
     { BTN_1_GPIO_Port, BTN_1_Pin },
     { BTN_2_GPIO_Port, BTN_2_Pin },
     { BTN_3_GPIO_Port, BTN_3_Pin },
-    { BTN_4_GPIO_Port, BTN_4_Pin }
+    { BTN_4_GPIO_Port, BTN_4_Pin },
+    { B1_GPIO_Port,    B1_Pin }
 };
 
 static GPIO_PinState key_reg0[NUM_BUTTONS];
@@ -84,7 +85,7 @@ void button_read(void) {
     }
 }
 
-uint8_t isButtonPressed(uint8_t index) {
+uint8_t is_button_pressed(uint8_t index) {
     if (index >= NUM_BUTTONS) {
         return 0;
     }
@@ -95,7 +96,7 @@ uint8_t isButtonPressed(uint8_t index) {
     return 0;
 }
 
-uint8_t isButtonLongPressed(uint8_t index) {
+uint8_t is_button_long_pressed(uint8_t index) {
     if (index >= NUM_BUTTONS) {
         return 0;
     }
@@ -106,7 +107,7 @@ uint8_t isButtonLongPressed(uint8_t index) {
     return 0;
 }
 
-uint8_t isButtonHeld(uint8_t index) {
+uint8_t is_button_held(uint8_t index) {
     if (index >= NUM_BUTTONS) {
         return 0;
     }

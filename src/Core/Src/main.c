@@ -32,6 +32,7 @@
 #include "fsm_automatic.h"
 #include "fsm_manual.h"
 #include "fsm_tuning.h"
+#include "fsm_blink_amber.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -126,6 +127,7 @@ int main(void)
   SCH_Add_Task(fsm_automatic_run,    0, 1);   /* 10 ms */
   SCH_Add_Task(fsm_manual_run,       0, 1);   /* 10 ms */
   SCH_Add_Task(fsm_tuning_run,       0, 1);   /* 10 ms */
+  SCH_Add_Task(fsm_blink_amber_run,  0, 1);   /* 10 ms */
 
   HAL_TIM_Base_Start_IT(&htim2);
   /* USER CODE END 2 */
@@ -314,8 +316,8 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : B1_Pin */
   GPIO_InitStruct.Pin = B1_Pin;
-  GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(B1_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : LD2_Pin PA6 */

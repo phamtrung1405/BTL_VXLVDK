@@ -132,7 +132,7 @@ void fsm_manual_run(void) {
     return;
   }
 
-  if (isButtonPressed(FSM_BUTTON_ACTION) != 0U) {
+  if (is_button_pressed(FSM_BUTTON_ACTION) != 0U) {
     if (current_step >= (uint8_t)(MANUAL_STEP_COUNT - 1U)) {
       current_step = 1U;
     } else {
