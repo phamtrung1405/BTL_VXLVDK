@@ -49,7 +49,6 @@ void fsm_mode_manager_init(void) {
 }
 
 void fsm_mode_manager_run(void) {
-  /* Nut USER (PC13): Bat / Tat che do Canh bao ban dem (Blink Amber) */
   if (is_button_pressed(BTN_IDX_USER) != 0U) {
     if (g_app_mode == APP_MODE_BLINK_AMBER) {
       enter_mode(APP_MODE_AUTO);
@@ -59,7 +58,6 @@ void fsm_mode_manager_run(void) {
     return;
   }
 
-  /* Nut 1: Chuyen vong tron giua cac che do co ban */
   if (is_button_pressed(FSM_BUTTON_MODE) == 0U) {
     return;
   }

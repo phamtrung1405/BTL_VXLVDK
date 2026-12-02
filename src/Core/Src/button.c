@@ -58,7 +58,7 @@ void button_read(void) {
         key_reg1[i] = key_reg2[i];
         key_reg2[i] = HAL_GPIO_ReadPin(BTN_HW[i].port, BTN_HW[i].pin);
 
-        /* Chong doi 30 ms (3 mau lien tiep dong nhat) */
+        /* Chong doi */
         if ((key_reg0[i] == key_reg1[i]) && (key_reg1[i] == key_reg2[i])) {
             if (key_reg3[i] != key_reg2[i]) {
                 key_reg3[i] = key_reg2[i];

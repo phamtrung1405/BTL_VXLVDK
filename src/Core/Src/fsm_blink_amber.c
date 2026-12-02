@@ -9,8 +9,8 @@
 #include <stdio.h>
 #include <string.h>
 
-#define BLINK_AMBER_HALF_PERIOD_TICKS 50U  /* 50 * 10 ms = 500 ms -> 1 Hz */
-#define BLINK_ENV_UPDATE_TICKS        100U /* 100 * 10 ms = 1 s */
+#define BLINK_AMBER_HALF_PERIOD_TICKS 50U
+#define BLINK_ENV_UPDATE_TICKS        100U
 
 static uint8_t blink_tick_count = 0U;
 static uint8_t amber_on = 0U;

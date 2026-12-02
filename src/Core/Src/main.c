@@ -122,7 +122,7 @@ int main(void)
 
   /* Input sampling first; mode manager runs before the active FSM. */
   SCH_Add_Task(button_read,          0, 1);   /* 10 ms */
-  SCH_Add_Task(dht20_read_task,      0, 10);  /* 100 ms; driver rate-limits sensor conversion */
+  SCH_Add_Task(dht20_read_task,      0, 10);  /* 100 ms*/
   SCH_Add_Task(fsm_mode_manager_run, 0, 1);   /* 10 ms */
   SCH_Add_Task(fsm_automatic_run,    0, 1);   /* 10 ms */
   SCH_Add_Task(fsm_manual_run,       0, 1);   /* 10 ms */

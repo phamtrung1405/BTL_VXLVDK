@@ -29,7 +29,7 @@ static const ManualStep_t manual_steps[] = {
 
 #define MANUAL_STEP_COUNT                                                      \
   ((uint8_t)(sizeof(manual_steps) / sizeof(manual_steps[0])))
-#define MANUAL_ENV_UPDATE_TICKS 100U /* 100 * 10 ms = 1 second */
+#define MANUAL_ENV_UPDATE_TICKS 100U
 
 static uint8_t current_step = 0U;
 static uint16_t env_tick_count = 0U;

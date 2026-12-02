@@ -27,7 +27,7 @@ static uint16_t env_tick_count = 0U;
 static char last_env_line[17] = "";
 static uint32_t last_rendered_sec = 0xFFFFFFFFU;
 
-#define AUTO_ENV_UPDATE_TICKS 100U /* 100 * 10 ms = 1 second */
+#define AUTO_ENV_UPDATE_TICKS 100U
 
 static uint32_t get_clearance_ms(void) {
   uint32_t red_ms = (uint32_t)g_red_time_s * 1000U;
