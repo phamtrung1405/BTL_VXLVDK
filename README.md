@@ -3,7 +3,7 @@
 ![MCU](https://img.shields.io/badge/MCU-STM32F103RB%20(XNUCLEO--F103RB)-03234B?style=flat-square&logo=stmicroelectronics&logoColor=white)
 ![Architecture](https://img.shields.io/badge/Architecture-Cooperative%20Scheduler%20O(1)%20%7C%20FSM-1F6FEB?style=flat-square)
 ![Peripherals](https://img.shields.io/badge/Peripherals-GPIO%20%7C%20TIM2%20%7C%20I2C1%20%7C%20DHT20%20%7C%20LCD%2016x2-2EA043?style=flat-square)
-![Toolchain](https://img.shields.io/badge/Toolchain-STM32CubeIDE%20%7C%20Proteus%208-8957E5?style=flat-square)
+![Toolchain](https://img.shields.io/badge/Toolchain-STM32CubeIDE%20-8957E5?style=flat-square)
 
 Hệ thống điều khiển đèn giao thông 2 tuyến (`ROAD_1`, `ROAD_2`) trên kit **XNUCLEO-F103RB** (`STM32F103RB`, `64 MHz`), vận hành theo **Cooperative Scheduler** $O(1)$ (Relative Delay / Delta List, hỗ trợ oneshot task) với tick `10 ms` từ `TIM2`. Tầng ứng dụng dùng **FSM** 4 chế độ (`AUTO`, `MANUAL`, `TUNING`, `BLINK AMBER`), nhận lệnh từ 5 nút nhấn `GPIO_PULLUP` chống dội `30 ms` (`BTN_1..4` và nút `USER` trên board). Bus `I2C1` (`PB8`/`PB9`) giao tiếp chung với cảm biến `DHT20` (`0x38`) non-blocking và màn hình `LCD 16x2` (`0x21`).
 
@@ -77,9 +77,8 @@ flowchart LR
 ## 2. Cấu trúc thư mục
 
 ```text
-BTL_VXLVDK/
-├── BTL.pdsprj                                  # File sơ đồ mạch mô phỏng Proteus 8
-├── README.md                                   # Tài liệu kỹ thuật tổng quan dự án
+BTL_VXLVDK/                                
+├── README.md                                   
 └── src/                                        # Project STM32CubeIDE
     ├── BTL_CO3009.ioc                          # File cấu hình chân & xung nhịp STM32CubeMX
     ├── STM32F103RBTX_FLASH.ld                  # Linker script bộ nhớ Flash/RAM STM32F103RB
